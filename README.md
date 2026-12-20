@@ -101,7 +101,7 @@ npm run dev
 
 ## 9. Testing Instructions
 ```bash
-# Backend integration tests (15 tests, uses isolated mongodb-memory-server)
+# Backend integration tests (16 tests, uses isolated mongodb-memory-server)
 cd server
 npm run lint
 npm test
