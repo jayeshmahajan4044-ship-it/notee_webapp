@@ -66,28 +66,41 @@ export function TasksPage({ view = 'all' }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  const loadTasks = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await fetchTasks({
-        view,
-        search: debouncedSearch.trim(),
-        status: view === 'completed' ? 'Completed' : statusFilter,
-        priority: priorityFilter,
-        sortBy,
-        order,
-      });
-      setTasks(data);
-    } catch (err) {
-      setError(getErrorMessage(err, 'Failed to load tasks.'));
-    } finally {
-      setLoading(false);
-    }
-  }, [view, debouncedSearch, statusFilter, priorityFilter, sortBy, order]);
+  const loadTasks = useCallback(
+    async (signal) => {
+      setLoading(true);
+      setError('');
+      try {
+        const data = await fetchTasks(
+          {
+            view,
+            search: debouncedSearch.trim(),
+            status: view === 'completed' ? 'Completed' : statusFilter,
+            priority: priorityFilter,
+            sortBy,
+            order,
+          },
+          { signal }
+        );
+        setTasks(data);
+      } catch (err) {
+        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+          return;
+        }
+        setError(getErrorMessage(err, 'Failed to load tasks.'));
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
+      }
+    },
+    [view, debouncedSearch, statusFilter, priorityFilter, sortBy, order]
+  );
 
   useEffect(() => {
-    loadTasks();
+    const controller = new AbortController();
+    loadTasks(controller.signal);
+    return () => controller.abort();
   }, [loadTasks]);
 
   const handleSaveTask = async (payload) => {
@@ -224,7 +237,7 @@ export function TasksPage({ view = 'all' }) {
       {loading ? (
         <TaskListSkeleton />
       ) : error ? (
-        <ErrorState message={error} onRetry={loadTasks} />
+        <ErrorState message={error} onRetry={() => loadTasks()} />
       ) : tasks.length === 0 ? (
         <EmptyState
           title="No tasks match this view"

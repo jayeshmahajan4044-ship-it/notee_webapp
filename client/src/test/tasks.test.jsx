@@ -108,7 +108,8 @@ describe('TasksPage Interactions', () => {
     await user.selectOptions(screen.getByLabelText(/filter by status/i), 'In Progress');
     await waitFor(() => {
       expect(tasksApi.fetchTasks).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 'In Progress' })
+        expect.objectContaining({ status: 'In Progress' }),
+        expect.any(Object)
       );
     });
   });

@@ -81,4 +81,14 @@ describe('Phase 2: Models & Core Error Handling', () => {
     expect(res.body.success).toBe(false);
     expect(res.body.message).toContain('Route not found');
   });
+
+  it('returns 400 JSON for malformed JSON payloads', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email": "bad-json"');
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toBe('Malformed JSON payload');
+  });
 });

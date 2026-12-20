@@ -161,6 +161,9 @@ npm run build
 - JWTs are stored in `httpOnly` cookies (`SameSite=Lax` in development, `SameSite=None; Secure` in production); all task queries are strictly scoped by `req.user.id`.
 - Known limitations (stateless JWT expiry without a token revocation list, in-memory rate limiter, no email verification/password reset) are documented in [docs/SECURITY.md](docs/SECURITY.md).
 
-## 14. AI Development Tool Experience
-- Developed incrementally with **Antigravity** following a phased engineering workflow (Phase 0–8) with automated verification at each step.
-- Genuine **Code0** VS Code extension interactions and independent verifications are recorded in [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md).
+## 14. AI Development Tool Experience (Code0 & Antigravity)
+- **Antigravity** was used as an incremental engineering partner across Phases 0–8 (architecture planning, implementation, automated testing, and documentation).
+- **Code0 (CodeZero AI IDE v2.3.5 VS Code extension)** was used for independent, read-only code reviews and verification across three specific tasks (full prompts, findings, and independent verifications are logged in [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md)):
+  1. **Architecture & Request Lifecycle Review**: Traced task requests end-to-end across React, Axios, Express, and Mongoose; identified `500` status on malformed JSON payloads (`error.middleware.js`), missing `AbortSignal` cancellation (`TasksPage.jsx`), fallback error handling (`TaskModal.jsx`), and a redundant standalone `userId` index (`task.model.js`).
+  2. **Authentication & Render Session Security Review**: Audited `bcryptjs`, HTTP-only JWT cookies, CORS, and cross-site Render behavior; caught `getJwtSecret()` inside `try/catch` (`auth.middleware.js`) masking missing-secret errors as `401`, and `128`-char password validation exceeding bcrypt's `72`-byte limit (`auth.validator.js`).
+  3. **MongoDB Schema, Index & Dashboard Aggregation Review**: Audited `User`/`Task` schemas, compound indexes, and `$facet` aggregation (`getDashboardStats`); identified that `server.js` should fail fast when `MONGODB_URI` is missing in production and highlighted pagination/index considerations for scale.

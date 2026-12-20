@@ -129,4 +129,54 @@ This log records the chronological engineering progress of **Notee**, including 
 ---
 
 ## Code0 VS Code Extension Activities
-*(To be populated with genuine Code0 interactions, prompts, independent verifications, and outcomes as development progresses.)*
+
+### Activity 1 — Architecture & Request Lifecycle Review (2026-12-20)
+- **Actual Task**: Detailed architectural review of the Notee request lifecycle across React, Axios, Express, Mongoose, and authentication/validation middleware.
+- **Actual Prompt**: *"I am working on Notee, a MERN stack personal productivity and task management application. I want you to perform a detailed architectural review of the existing application. Inspect the actual project structure and trace the complete lifecycle of a task-related API request..."*
+- **Code0's Contribution**:
+  - Traced the full request path (`TasksPage.loadTasks` -> `fetchTasks` -> Axios -> `/api/tasks` -> `requireAuth` -> `validate` -> `task.controller.js` -> `task.service.js` -> `Task` model) and confirmed ownership enforcement.
+  - Flagged 8 concrete findings, including: malformed JSON returning `500` instead of `400` in `error.middleware.js`, potential out-of-order responses in `TasksPage.jsx`, fallback error handling in `TaskModal.jsx`, redundant standalone `userId` index in `task.model.js`, Express 5 `req.query` setter risk in `validate.middleware.js`, and unbounded list queries.
+- **Independent Verification**:
+  - Verified `express.json()` parse errors (`entity.parse.failed`) were falling through to `500` in `error.middleware.js` and added a Supertest regression test.
+  - Verified `req.query` works in Express `4.21.2` (confirmed by existing `tasks.test.js` passing), while noting the Express 5 migration risk.
+  - Verified `TasksPage.jsx` lacked `AbortController` cancellation on filter/search changes and `task.model.js` had a redundant single-field `index: true` on `userId` alongside 3 compound indexes starting with `userId`.
+- **Files Affected**:
+  - `server/src/middleware/error.middleware.js`
+  - `server/src/models/task.model.js`
+  - `server/tests/models.test.js`
+  - `client/src/api/tasks.api.js`
+  - `client/src/pages/TasksPage.jsx`
+  - `client/src/components/tasks/TaskModal.jsx`
+- **Final Outcome**: Fixed malformed JSON `400` handling, added `AbortSignal` request cancellation in `TasksPage`, used `getErrorMessage` in `TaskModal`, removed the redundant `userId` index, and verified all backend (`16/16`) and frontend (`7/7`) tests pass.
+
+---
+
+### Activity 2 — Authentication & Render Session Security Review (2026-12-20)
+- **Actual Task**: Security-focused review of authentication, JWT cookie configuration, CORS, and Render cross-origin deployment compatibility.
+- **Actual Prompt**: *"Perform a security-focused review of authentication and session management in my Notee MERN application. Inspect the actual implementation, particularly: server/src/controllers/auth.controller.js, server/src/middleware/auth.middleware.js, server/src/routes/auth.routes.js, server/src/models/user.model.js..."*
+- **Code0's Contribution**:
+  - Verified `bcryptjs` (cost 12), HTTP-only cookie attributes, `auth/me` session restoration, and `userId`-scoped queries.
+  - Identified: `getJwtSecret()` inside `try/catch` in `requireAuth` masking missing-secret config errors as `401`, `128`-char password limit exceeding bcrypt's `72`-byte ceiling, cross-site third-party cookie blocking risk on separate `*.onrender.com` hosts, stateless JWT non-revocation on logout, and instance-local rate limiting.
+- **Independent Verification**:
+  - Confirmed `getJwtSecret()` was inside `try/catch` in `server/src/middleware/auth.middleware.js` and `registerSchema` allowed up to `128` chars in `server/src/validators/auth.validator.js`.
+- **Files Affected**:
+  - `server/src/middleware/auth.middleware.js`
+  - `server/src/validators/auth.validator.js`
+  - `docs/SECURITY.md`
+- **Final Outcome**: Moved `getJwtSecret()` outside `try/catch` in `requireAuth`, enforced a 72-byte password ceiling in `registerSchema`, documented cross-site third-party cookie limitations in `docs/SECURITY.md`, and verified all backend tests pass.
+
+---
+
+### Activity 3 — MongoDB Schema, Index & Dashboard Aggregation Review (2026-12-20)
+- **Actual Task**: Review `User` and `Task` schemas, compound indexes, `listTasks` query patterns, `$facet` aggregation in `getDashboardStats`, ObjectId validation, and database startup behavior.
+- **Actual Prompt**: *"Review the MongoDB database design and query performance of my Notee application. Inspect: server/src/models/user.model.js, server/src/models/task.model.js, server/src/services/task.service.js, Dashboard statistics implementation, especially getDashboardStats if present, Database connection configuration..."*
+- **Code0's Contribution**:
+  - Verified `User` unique email index, `Task` compound indexes (`{ userId, status }`, `{ userId, dueDate }`, `{ userId, createdAt: -1 }`), ObjectId route param validation, and single-query `$facet` aggregation.
+  - Flagged: `server.js` starting without `MONGODB_URI` in production, unbounded `listTasks` queries + substring regexes, partial index alignment on combined filters/sorts, and `$sort: { updatedAt: -1 }` inside `$facet` not using `{ userId, createdAt: -1 }`.
+- **Independent Verification**:
+  - Confirmed `server/src/server.js` only logged a warning when `MONGODB_URI` was unset; updated it to fail fast (`process.exit(1)`) when `NODE_ENV === 'production'`.
+  - Documented unbounded list queries and `$facet` scaling considerations as intentional MVP trade-offs for personal task volumes.
+- **Files Affected**:
+  - `server/src/server.js`
+  - `docs/DEVELOPMENT_LOG.md`
+- **Final Outcome**: Added production fail-fast check for `MONGODB_URI` in `server.js` and verified all server and client tests pass.

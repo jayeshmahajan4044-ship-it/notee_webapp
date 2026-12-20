@@ -24,7 +24,8 @@
 - `JWT_SECRET` and `MONGODB_URI` are loaded from environment variables; `.env` files are excluded via `.gitignore`.
 
 ## 2. Known Limitations
-- **No CSRF Token Rotation**: `SameSite=Lax` provides baseline CSRF protection for state-changing requests from third-party origins, but dedicated double-submit CSRF tokens are not implemented.
+- **Cross-Site Third-Party Cookie Blocking**: When frontend and backend are hosted on separate `*.onrender.com` origins, `SameSite=None; Secure` is used; browsers that strictly block third-party cookies may omit the session cookie unless frontend and API share a custom domain or reverse proxy.
+- **No CSRF Token Rotation**: `SameSite=Lax` (dev) / `SameSite=None; Secure` (prod) is paired with CORS origin restriction, but dedicated double-submit CSRF tokens are not implemented.
 - **No Token Revocation List**: Stateless JWTs remain valid until expiry (7 days) if a cookie is somehow exfiltrated before logout, as there is no Redis/DB token blacklist.
 - **No Email Verification or Password Reset**: Registration does not send verification emails, and self-service password reset is out of scope for the MVP.
 - **Rate Limiter Memory Store**: `express-rate-limit` uses the default in-memory store, which resets on server restart and does not share state across multiple server instances.

@@ -1,10 +1,10 @@
 import api from './axios.js';
 
-export async function fetchTasks(params = {}) {
+export async function fetchTasks(params = {}, options = {}) {
   const cleanParams = Object.fromEntries(
     Object.entries(params).filter(([, value]) => value !== '' && value !== undefined && value !== null)
   );
-  const { data } = await api.get('/tasks', { params: cleanParams });
+  const { data } = await api.get('/tasks', { params: cleanParams, signal: options.signal });
   return data.data.tasks;
 }
 

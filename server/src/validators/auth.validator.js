@@ -15,7 +15,10 @@ export const registerSchema = z.object({
   password: z
     .string({ required_error: 'Password is required' })
     .min(8, 'Password must be at least 8 characters')
-    .max(128, 'Password cannot exceed 128 characters'),
+    .max(72, 'Password cannot exceed 72 characters')
+    .refine((val) => Buffer.byteLength(val, 'utf8') <= 72, {
+      message: 'Password cannot exceed 72 bytes',
+    }),
 });
 
 export const loginSchema = z.object({

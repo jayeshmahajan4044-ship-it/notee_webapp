@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { Button } from '../ui/Button.jsx';
 import { Input } from '../ui/Input.jsx';
+import { getErrorMessage } from '../../api/axios.js';
 import { toDateInputValue } from '../../utils/date.js';
 
 const PRIORITIES = ['Low', 'Medium', 'High'];
@@ -69,7 +70,7 @@ export function TaskModal({ open, initialTask = null, onClose, onSave }) {
       });
       onClose();
     } catch (err) {
-      setErrors({ form: err?.response?.data?.message || 'Failed to save task.' });
+      setErrors({ form: getErrorMessage(err, 'Failed to save task.') });
     } finally {
       setSubmitting(false);
     }

@@ -11,8 +11,10 @@ export function requireAuth(req, _res, next) {
     return next(new ApiError(401, 'Authentication required'));
   }
 
+  const secret = getJwtSecret();
+
   try {
-    const payload = jwt.verify(token, getJwtSecret());
+    const payload = jwt.verify(token, secret);
     req.user = { id: payload.sub };
     return next();
   } catch {

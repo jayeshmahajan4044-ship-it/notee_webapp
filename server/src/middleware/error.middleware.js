@@ -16,7 +16,10 @@ export function errorHandler(err, _req, res, _next) {
   let message = err.message || 'Internal server error';
   let details = err.details;
 
-  if (err.name === 'ValidationError') {
+  if (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400)) {
+    statusCode = 400;
+    message = 'Malformed JSON payload';
+  } else if (err.name === 'ValidationError') {
     statusCode = 400;
     message = 'Database validation failed';
     details = Object.values(err.errors).map((e) => ({
