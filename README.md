@@ -139,13 +139,28 @@ npm run build
 - [Architectural Decisions](docs/DECISIONS.md)
 - [Development Log](docs/DEVELOPMENT_LOG.md)
 
-## 11. Screenshots
-*(Add screenshots of the Light/Dark Dashboard, Task views, and Mobile layout here after running locally with your MongoDB Atlas URI.)*
+## 12. Screenshots
+**Live Deployment**: https://notee-webapp-1.onrender.com/
 
-## 12. Security Considerations & Known Limitations
-- JWTs are stored in `httpOnly`, `SameSite=Lax` cookies; all task queries are strictly scoped by `req.user.id`.
+### Sign In (Light Mode)
+![Notee Sign In](docs/screenshots/login.png)
+
+### Dashboard (Light Mode)
+![Notee Dashboard Light](docs/screenshots/dashboard-light.png)
+
+### Dashboard (Dark Mode)
+![Notee Dashboard Dark](docs/screenshots/dashboard-dark.png)
+
+### My Tasks
+![Notee My Tasks](docs/screenshots/tasks.png)
+
+### Settings (Dark Mode)
+![Notee Settings Dark](docs/screenshots/settings-dark.png)
+
+## 13. Security Considerations & Known Limitations
+- JWTs are stored in `httpOnly` cookies (`SameSite=Lax` in development, `SameSite=None; Secure` in production); all task queries are strictly scoped by `req.user.id`.
 - Known limitations (stateless JWT expiry without a token revocation list, in-memory rate limiter, no email verification/password reset) are documented in [docs/SECURITY.md](docs/SECURITY.md).
 
-## 13. AI Development Tool Experience
+## 14. AI Development Tool Experience
 - Developed incrementally with **Antigravity** following a phased engineering workflow (Phase 0–8) with automated verification at each step.
-- Genuine **Code0** VS Code extension interactions and independent verifications are recorded in [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md).
+- Genuine **Code0** VS Code extension interactions and independent verifications are recorded in [docs/DEVELOPMENT_LOG.md](file:///c:/Users/bossj/OneDrive/Desktop/frigga/docs/DEVELOPMENT_LOG.md).
