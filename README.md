@@ -163,4 +163,4 @@ npm run build
 
 ## 14. AI Development Tool Experience
 - Developed incrementally with **Antigravity** following a phased engineering workflow (Phase 0–8) with automated verification at each step.
-- Genuine **Code0** VS Code extension interactions and independent verifications are recorded in [docs/DEVELOPMENT_LOG.md](file:///c:/Users/bossj/OneDrive/Desktop/frigga/docs/DEVELOPMENT_LOG.md).
+- Genuine **Code0** VS Code extension interactions and independent verifications are recorded in [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md).
